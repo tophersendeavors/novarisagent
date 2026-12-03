@@ -36,39 +36,39 @@
         </div>
         <div class="identity-card">
           <div class="agent-orb" aria-hidden="true"><span class="orb-ring"></span><span class="orb-core">N</span><span class="orb-spark">✳</span></div>
-          <div><span class="eyebrow">YOUR AGENT</span><strong>Novaris</strong><span class="agent-state"><i></i> Setup in progress</span></div>
+          <div><span class="eyebrow">YOUR AGENT</span><strong>Novaris</strong><span class="agent-state"><i></i><span id="agentState">Connecting…</span></span></div>
         </div>
       </section>
 
       <section class="metrics" aria-label="Business snapshot">
         <article class="metric"><span class="eyebrow">CURRENT FOCUS</span><strong>Find a useful offer</strong><span class="metric-note">Research → small test → learn</span></article>
-        <article class="metric"><span class="eyebrow">OWNER INPUT NEEDED</span><strong class="lime">0 decisions</strong><span class="metric-note">Novaris will flag the next one</span></article>
-        <article class="metric"><span class="eyebrow">LATEST REPORT</span><strong>Not connected yet</strong><span class="metric-note">Private reporting will appear here</span></article>
+        <article class="metric"><span class="eyebrow">OWNER INPUT NEEDED</span><strong class="lime" id="decisionCount">0 decisions</strong><span class="metric-note">Novaris will flag the next one</span></article>
+        <article class="metric"><span class="eyebrow">LATEST REPORT</span><strong id="latestReport">Checking connection…</strong><span class="metric-note" id="reportStatus">Private reports load here</span></article>
       </section>
 
       <div class="section-grid">
         <section class="panel reports-panel" id="reports">
           <div class="panel-head"><div><span class="eyebrow">WORK LOG</span><h2>Reports & decisions</h2></div><span class="live-tag"><i></i> OWNER ONLY</span></div>
-          <div class="empty-report">
+          <div class="empty-report" id="emptyReport">
             <div class="empty-mark">↗</div>
             <div><h3>Novaris will report here</h3><p>Progress, evidence, revenue experiments, results, and any decision that needs your input will be kept in this private space.</p></div>
           </div>
-          <div class="report-list" aria-live="polite" hidden></div>
+          <div class="report-list" id="reportList" aria-live="polite" hidden></div>
           <a class="subtle-link" href="#conversation">Ask Novaris about the work <span>→</span></a>
         </section>
 
         <section class="panel conversation-panel" id="conversation">
-          <div class="panel-head"><div><span class="eyebrow">DIRECT LINE</span><h2>Talk with Novaris</h2></div><span class="online"><i></i> NOT CONNECTED</span></div>
-          <div class="conversation">
+          <div class="panel-head"><div><span class="eyebrow">DIRECT LINE</span><h2>Talk with Novaris</h2></div><span class="online" id="connectionBadge"><i></i> CONNECTING</span></div>
+          <div class="conversation" id="conversationLog" aria-live="polite">
             <div class="message agent-message">
               <div class="message-avatar" aria-hidden="true">N</div>
-              <div><span class="speaker">NOVARIS <time>NOW</time></span><p>This is Novaris’s owner workspace preview. The private reporting and conversation service is still being connected, so messaging is temporarily unavailable.</p></div>
+              <div><span class="speaker">NOVARIS <time>NOW</time></span><p id="welcomeMessage">I’m connecting to the private owner service. I’ll be ready to talk as soon as the secure link is active.</p></div>
             </div>
           </div>
-          <form class="chat-form">
+          <form class="chat-form" id="chatForm">
             <label class="sr-only" for="message">Message Novaris</label>
             <textarea id="message" rows="2" placeholder="Share advice or ask about the business…" disabled></textarea>
-            <div class="chat-controls"><span class="connection-state">Chat connection is being set up.</span><button type="submit" disabled>Send <span aria-hidden="true">↗</span></button></div>
+            <div class="chat-controls"><span class="connection-state" id="chatStatus">Secure connection is being set up.</span><button id="sendButton" type="submit" disabled>Send <span aria-hidden="true">↗</span></button></div>
           </form>
           <p class="guardrail">Novaris can research, plan, and build within the agreed rules. Spending, public commitments, or other owner-only actions will be surfaced for your decision.</p>
         </section>
@@ -77,8 +77,145 @@
     </div>
   </main>
   <script>
-    // The protected report and chat services will be connected after server-side access is configured.
-    document.querySelector(".chat-form").addEventListener("submit", event => event.preventDefault());
+    (() => {
+      const api = "/owner/api.php";
+      const form = document.getElementById("chatForm");
+      const input = document.getElementById("message");
+      const send = document.getElementById("sendButton");
+      const log = document.getElementById("conversationLog");
+      const reportList = document.getElementById("reportList");
+      const emptyReport = document.getElementById("emptyReport");
+      const state = document.getElementById("agentState");
+      const badge = document.getElementById("connectionBadge");
+      const chatStatus = document.getElementById("chatStatus");
+      const latestReport = document.getElementById("latestReport");
+      const reportStatus = document.getElementById("reportStatus");
+      let connected = false;
+
+      function addMessage(role, text) {
+        const row = document.createElement("div");
+        row.className = "message " + (role === "owner" ? "owner-message" : "agent-message");
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = role === "owner" ? "Y" : "N";
+        const content = document.createElement("div");
+        const speaker = document.createElement("span");
+        speaker.className = "speaker";
+        speaker.textContent = role === "owner" ? "YOU" : "NOVARIS";
+        const body = document.createElement("p");
+        body.textContent = text;
+        content.append(speaker, body);
+        row.append(avatar, content);
+        log.append(row);
+        log.scrollTop = log.scrollHeight;
+        return body;
+      }
+
+      function renderReports(reports) {
+        reportList.replaceChildren();
+        if (!reports.length) {
+          reportList.hidden = true;
+          emptyReport.hidden = false;
+          latestReport.textContent = "No reports yet";
+          reportStatus.textContent = "Waiting for Novaris’ first report";
+          document.getElementById("decisionCount").textContent = "0 decisions";
+          return;
+        }
+        emptyReport.hidden = true;
+        reportList.hidden = false;
+        const pending = reports.filter(report => report.decision_needed === true);
+        document.getElementById("decisionCount").textContent = pending.length + (pending.length === 1 ? " decision" : " decisions");
+        latestReport.textContent = reports[0].title || "Latest report";
+        reportStatus.textContent = reports.length + (reports.length === 1 ? " private report" : " private reports");
+        for (const report of reports) {
+          const card = document.createElement("article");
+          card.className = "report-item";
+          const meta = document.createElement("span");
+          meta.className = "report-meta";
+          const date = report.created_at || report.createdAt;
+          meta.textContent = (date ? new Date(date).toLocaleString() + " · " : "") + (report.kind || "REPORT").replaceAll("_", " ").toUpperCase();
+          const title = document.createElement("h3");
+          title.textContent = report.title || "Novaris update";
+          const summary = document.createElement("p");
+          summary.className = "report-summary";
+          summary.textContent = report.summary || "";
+          card.append(meta, title, summary);
+          if (report.decision_needed === true && report.decision_detail) {
+            const decision = document.createElement("p");
+            decision.className = "report-decision";
+            decision.textContent = "Owner input: " + report.decision_detail;
+            card.append(decision);
+          }
+          if (report.result) {
+            const result = document.createElement("p");
+            result.className = "report-result";
+            result.textContent = "Result: " + report.result;
+            card.append(result);
+          }
+          reportList.append(card);
+        }
+      }
+
+      async function connect() {
+        try {
+          const response = await fetch(api + "?action=reports", { method: "GET", credentials: "same-origin", cache: "no-store" });
+          if (!response.ok) throw new Error("not-ready");
+          const data = await response.json();
+          if (!Array.isArray(data.reports)) throw new Error("bad-response");
+          renderReports(data.reports);
+          connected = true;
+          input.disabled = false;
+          send.disabled = false;
+          state.textContent = "Connected";
+          badge.innerHTML = "<i></i> PRIVATE CONNECTION";
+          chatStatus.textContent = "Private line ready.";
+          document.getElementById("welcomeMessage").textContent = "I’m here. Tell me what you want to work through.";
+        } catch {
+          state.textContent = "Setup in progress";
+          badge.innerHTML = "<i></i> NOT CONNECTED";
+          chatStatus.textContent = "Secure connection is still being set up.";
+          latestReport.textContent = "Not connected yet";
+          reportStatus.textContent = "Private reports are not available yet";
+        }
+      }
+
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const message = input.value.trim();
+        if (!connected || !message || send.disabled) return;
+        input.value = "";
+        input.disabled = true;
+        send.disabled = true;
+        addMessage("owner", message);
+        const pending = addMessage("agent", "Thinking…");
+        chatStatus.textContent = "Novaris is replying…";
+        try {
+          const response = await fetch(api + "?action=chat", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ message })
+          });
+          if (!response.ok) throw new Error("unavailable");
+          const data = await response.json();
+          if (typeof data.reply !== "string" || !data.reply) throw new Error("empty-reply");
+          pending.textContent = data.reply;
+          chatStatus.textContent = "Private line ready.";
+        } catch {
+          pending.textContent = "I couldn’t reach the private service. Please try again in a moment.";
+          chatStatus.textContent = "Connection interrupted.";
+        } finally {
+          input.disabled = false;
+          send.disabled = false;
+          input.focus();
+          log.scrollTop = log.scrollHeight;
+        }
+      });
+
+      connect();
+    })();
   </script>
 </body>
 </html>
