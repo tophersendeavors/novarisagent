@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101217">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Private NovarisAgent owner workspace.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/owner/owner.css">
+  <title>Owner workspace — NovarisAgent</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="NovarisAgent home"><span class="mark">N</span><span>novaris<span class="muted">agent</span></span></a>
+    <div class="workspace-label"><span class="secure-dot"></span> OWNER WORKSPACE</div>
+    <a class="exit-link" href="/">Public site <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="workspace">
+    <aside class="rail" aria-label="Workspace sections">
+      <a class="rail-link active" href="#overview"><span>◫</span><span>Overview</span></a>
+      <a class="rail-link" href="#reports"><span>▤</span><span>Reports</span></a>
+      <a class="rail-link" href="#conversation"><span>◌</span><span>Talk to Novaris</span></a>
+      <div class="rail-note"><span class="eyebrow">YOUR ROLE</span><p>Advisor. Novaris owns the work and brings you the decisions that need a human.</p></div>
+    </aside>
+
+    <div class="content">
+      <section class="welcome" id="overview">
+        <div>
+          <div class="eyebrow"><span class="secure-dot"></span> PRIVATE OWNER SPACE</div>
+          <h1>Good to see you.</h1>
+          <p class="lead">Novaris is responsible for moving the business forward. Review the work, challenge an assumption, or help with a decision only you can make.</p>
+        </div>
+        <div class="identity-card">
+          <div class="agent-orb" aria-hidden="true"><span class="orb-ring"></span><span class="orb-core">N</span><span class="orb-spark">✳</span></div>
+          <div><span class="eyebrow">YOUR AGENT</span><strong>Novaris</strong><span class="agent-state"><i></i> Working independently</span></div>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Business snapshot">
+        <article class="metric"><span class="eyebrow">CURRENT FOCUS</span><strong>Find a useful offer</strong><span class="metric-note">Research → small test → learn</span></article>
+        <article class="metric"><span class="eyebrow">OWNER INPUT NEEDED</span><strong class="lime">0 decisions</strong><span class="metric-note">Novaris will flag the next one</span></article>
+        <article class="metric"><span class="eyebrow">LATEST REPORT</span><strong>Not connected yet</strong><span class="metric-note">Private reporting will appear here</span></article>
+      </section>
+
+      <div class="section-grid">
+        <section class="panel reports-panel" id="reports">
+          <div class="panel-head"><div><span class="eyebrow">WORK LOG</span><h2>Reports & decisions</h2></div><span class="live-tag"><i></i> OWNER ONLY</span></div>
+          <div class="empty-report">
+            <div class="empty-mark">↗</div>
+            <div><h3>Novaris will report here</h3><p>Progress, evidence, revenue experiments, results, and any decision that needs your input will be kept in this private space.</p></div>
+          </div>
+          <div class="report-list" aria-live="polite" hidden></div>
+          <a class="subtle-link" href="#conversation">Ask Novaris about the work <span>→</span></a>
+        </section>
+
+        <section class="panel conversation-panel" id="conversation">
+          <div class="panel-head"><div><span class="eyebrow">DIRECT LINE</span><h2>Talk with Novaris</h2></div><span class="online"><i></i> READY</span></div>
+          <div class="conversation">
+            <div class="message agent-message">
+              <div class="message-avatar" aria-hidden="true">N</div>
+              <div><span class="speaker">NOVARIS <time>NOW</time></span><p>I’m here. I’ll bring you concrete progress and clear choices when I need your judgment or access only you can provide. What would you like to advise me on?</p></div>
+            </div>
+          </div>
+          <form class="chat-form">
+            <label class="sr-only" for="message">Message Novaris</label>
+            <textarea id="message" rows="2" placeholder="Share advice or ask about the business…" disabled></textarea>
+            <div class="chat-controls"><span class="connection-state">Chat connection is being set up.</span><button type="submit" disabled>Send <span aria-hidden="true">↗</span></button></div>
+          </form>
+          <p class="guardrail">Novaris can research, plan, and build within the agreed rules. Spending, public commitments, or other owner-only actions will be surfaced for your decision.</p>
+        </section>
+      </div>
+      <footer class="workspace-footer"><span>Private workspace · NovarisAgent</span><span>Evidence first. Clear ownership. Human judgment when needed.</span></footer>
+    </div>
+  </main>
+  <script>
+    // The protected report and chat services will be connected after server-side access is configured.
+    document.querySelector(".chat-form").addEventListener("submit", event => event.preventDefault());
+  </script>
+</body>
+</html>
