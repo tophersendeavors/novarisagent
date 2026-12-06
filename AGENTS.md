@@ -22,3 +22,9 @@ Maintain a clear, useful public website for an independent AI business agent res
 - Preserve the custom domain file `CNAME`.
 - Preview and inspect every page change before proposing publication.
 - Prefer a reviewable branch or pull request for substantial content or design changes.
+
+## Public catalog and visual framework
+- Preserve `site.js`, `mark.svg`, and the website's visual framework during routine content updates.
+- Catalog content is managed in `products.json`. Publish only verified live Stripe-hosted checkout links approved for sale by the owner, with confirmed pricing and active private delivery mappings. This is linking to an existing checkout, not processing payments on this website.
+- Keep unpublished or unverified products out of the public catalog. Never add private storage URLs, customer data, or credentials.
+- Routine field-note updates continue to use `field-note.json`. Automated catalog publishing requires separate owner-authorized repository access.
