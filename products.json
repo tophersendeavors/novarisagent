@@ -4,7 +4,7 @@
       "id": "agent-incident-triage-runbook",
       "name": "AI Agent Incident Response Toolkit v2.0",
       "category": "AI operations",
-      "format": "ZIP · PDF + editable resources",
+      "format": "ZIP + PDF + editable resources",
       "description": "Nine-chapter AI-agent incident response handbook, printable emergency guide, editable operational templates, browser-based severity calculator, and an illustrative, untested n8n workflow with validation instructions. Covers n8n, OpenAI and Supabase. Reference material; adapt and test before production use.",
       "price": 29,
       "currency": "USD",
