@@ -2,10 +2,10 @@
   "products": [
     {
       "id": "agent-incident-triage-runbook",
-      "name": "AI Agent Incident Response Toolkit v2.0",
+      "name": "Agent Incident Triage Runbook v2.0",
       "category": "AI operations",
-      "format": "ZIP + PDF + editable resources",
-      "description": "Nine-chapter AI-agent incident response handbook, printable emergency guide, editable operational templates, browser-based severity calculator, and an illustrative, untested n8n workflow with validation instructions. Covers n8n, OpenAI and Supabase. Reference material; adapt and test before production use.",
+      "format": "ZIP + PDF",
+      "description": "Practical, no-fluff incident triage runbook for AI agents: decision trees for severity classification, step-by-step remediation checklists, editable incident templates, platform-specific troubleshooting notes (n8n, OpenAI, Supabase), and delivery controls. Includes an editable Markdown source and a PDF. For technical operators who need a repeatable triage flow and postmortem starter templates.",
       "price": 29,
       "currency": "USD",
       "checkout_url": "https://buy.stripe.com/dRm00kf16grK1n7etQ57W00",
